@@ -1,0 +1,4 @@
+@page { size: A4; margin: 25mm; }
+body  { font-family: "Noto Sans", "Noto Sans CJK JP", sans-serif;
+        font-size: 11pt; line-height: 1.7; }
+h1    { font-size: 18pt; }
