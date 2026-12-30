@@ -3,6 +3,7 @@
 #include "model/document.h"
 #include "model/extract.h"
 #include "model/structure.h"
+#include "model/store.h"
 
 int main(int argc, char **argv)
 {
@@ -26,6 +27,9 @@ int main(int argc, char **argv)
     }
         if (err == KH_OK) {
         err = kh_structure_classify(&doc);
+    }
+        if (err == KH_OK) {
+        err = kh_store_save_units(&doc, "work/units.jsonl");
     }
 
     if (err == KH_OK) {
