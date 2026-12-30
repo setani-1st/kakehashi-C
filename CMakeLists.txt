@@ -16,6 +16,7 @@ add_executable(kakehashi
     src/main.c
     src/model/document.c
     src/model/extract.c
+    src/model/structure.c
 )
 target_include_directories(kakehashi PRIVATE include ${MUPDF_INCLUDE})
 target_link_libraries(kakehashi PRIVATE

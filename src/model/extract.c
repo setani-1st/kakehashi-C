@@ -33,6 +33,10 @@ static kh_error add_page_units(fz_context *ctx, fz_stext_page *page,
         }
 
         fz_clear_buffer(ctx, buf);
+        float size = 0;
+        float last_x1 = 0;
+        
+
         for (fz_stext_line *line = block->u.t.first_line; line; line = line->next) {
             if (is_blank_line(line)) {
                 continue;
@@ -41,11 +45,17 @@ static kh_error add_page_units(fz_context *ctx, fz_stext_page *page,
                 fz_append_byte(ctx, buf, '\n');
             }
             for (fz_stext_char *ch = line->first_char; ch; ch = ch->next) {
+                last_x1 = line->bbox.x1;
                 fz_append_rune(ctx, buf, ch->c);
+                if (ch->size > size) {
+                    size = ch->size;
+                }
             }
         }
 
+
         const char *text = fz_string_from_buffer(ctx, buf);
+        
         if (text[0] == '\0') {
             continue;
         }
@@ -55,6 +65,14 @@ static kh_error add_page_units(fz_context *ctx, fz_stext_page *page,
         if (err != KH_OK) {
             return err;
         }
+        
+        kh_unit *unit = &doc->units[doc->count - 1];
+        unit->x0 = block->bbox.x0;
+        unit->y0 = block->bbox.y0;
+        unit->x1 = block->bbox.x1;
+        unit->y1 = block->bbox.y1;
+        unit->font_size = size;
+        unit->last_line_x1 = last_x1; 
     }
     return KH_OK;
 }
