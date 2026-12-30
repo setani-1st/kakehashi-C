@@ -20,6 +20,8 @@ add_executable(kakehashi
     src/model/store.c
     src/model/translate.c
     src/view/pdf_view.c
+    src/controller/pipeline.c
+    src/view/cli_view.c
 )
 target_include_directories(kakehashi PRIVATE include ${MUPDF_INCLUDE})
 target_link_libraries(kakehashi PRIVATE
