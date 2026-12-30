@@ -4,6 +4,7 @@
 #include "model/extract.h"
 #include "model/structure.h"
 #include "model/store.h"
+#include "model/translate.h"
 
 int main(int argc, char **argv)
 {
@@ -30,6 +31,12 @@ int main(int argc, char **argv)
     }
         if (err == KH_OK) {
         err = kh_store_save_units(&doc, "work/units.jsonl");
+    }
+    if (err == KH_OK) {
+        err = kh_translate_fake(&doc);
+    }
+    if (err == KH_OK) {
+        err = kh_store_save_units(&doc, "work/translated.jsonl");
     }
 
     if (err == KH_OK) {
