@@ -16,7 +16,9 @@ static char *unit_to_json(const kh_unit *u)
     if (cJSON_AddStringToObject(obj, "id", u->id) &&
         cJSON_AddStringToObject(obj, "type", type) &&
         cJSON_AddNumberToObject(obj, "page", u->page) &&
-        cJSON_AddStringToObject(obj, "text", u->source)) {
+        cJSON_AddStringToObject(obj, "text", u->source) &&
+        (u->translation == NULL ||
+         cJSON_AddStringToObject(obj, "translation", u->translation))) {
         line = cJSON_PrintUnformatted(obj);
     }
     cJSON_Delete(obj);
