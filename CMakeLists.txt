@@ -3,6 +3,7 @@ project(kakehashi-c C)
 
 set(CMAKE_C_STANDARD 17)
 set(CMAKE_C_STANDARD_REQUIRED ON)
+set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(CURL REQUIRED)
 find_package(PkgConfig REQUIRED)
@@ -14,6 +15,8 @@ find_library(MUPDF_LIB mupdf REQUIRED)
 add_executable(kakehashi
     src/main.c
     src/model/document.c
+    src/model/extract.c
+    src/model/structure.c
 )
 target_include_directories(kakehashi PRIVATE include ${MUPDF_INCLUDE})
 target_link_libraries(kakehashi PRIVATE

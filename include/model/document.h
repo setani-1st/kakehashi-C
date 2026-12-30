@@ -21,6 +21,9 @@ typedef struct {
     kh_unit_type type;
     kh_unit_status status;
     int page;
+    float x0, y0, x1, y1;   /* block position on the page */
+    float font_size;
+    float last_line_x1;
     char *source;       /* owned by the document */
     char *translation;  /* owned; NULL until translated */
 } kh_unit;
