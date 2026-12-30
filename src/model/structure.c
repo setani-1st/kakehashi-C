@@ -162,3 +162,43 @@ kh_error kh_structure_merge_wrapped(kh_document *doc)
     doc->count = w;
     return KH_OK;
 }
+
+/* The font size that covers the most text. Ties go to the smaller size. */
+static float body_font_size(const kh_document *doc)
+{
+    float best_size = 0;
+    size_t best_total = 0;
+
+    for (size_t i = 0; i < doc->count; i++) {
+        float size = doc->units[i].font_size;
+        size_t total = 0;
+
+        for (size_t j = 0; j < doc->count; j++) {
+            float diff = doc->units[j].font_size - size;
+            if (diff > -0.5f && diff < 0.5f) {
+                total += strlen(doc->units[j].source);
+            }
+        }
+        if (total > best_total ||
+            (total == best_total && size < best_size)) {
+            best_total = total;
+            best_size = size;
+        }
+    }
+    return best_size;
+}
+
+kh_error kh_structure_classify(kh_document *doc)
+{
+    if (doc == NULL) return KH_ERR_ARGUMENT;
+
+    float body = body_font_size(doc);
+    for (size_t i = 0; i < doc->count; i++) {
+        kh_unit *u = &doc->units[i];
+        int larger = u->font_size >= body * 1.15f;
+        int is_short = strlen(u->source) <= 200;   /* bytes */
+
+        u->type = larger && is_short ? KH_UNIT_HEADING : KH_UNIT_PARAGRAPH;
+    }
+    return KH_OK;
+}

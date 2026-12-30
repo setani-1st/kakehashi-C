@@ -24,14 +24,17 @@ int main(int argc, char **argv)
     if (err == KH_OK) {
         err = kh_structure_join_lines(&doc);
     }
+        if (err == KH_OK) {
+        err = kh_structure_classify(&doc);
+    }
 
     if (err == KH_OK) {
         printf("%zu units\n", doc.count);
         for (size_t i = 0; i < doc.count; i++) {
             const kh_unit *u = &doc.units[i];
-            printf("\n[%s] page %d size %.1f x %.1f-%.1f y %.1f-%.1f\n%s\n",
-                   u->id, u->page, u->font_size,
-                   u->x0, u->x1, u->y0, u->y1, u->source);
+            printf("\n[%s] %s, size %.1f\n%s\n", u->id,
+                   u->type == KH_UNIT_HEADING ? "HEADING" : "paragraph",
+                   u->font_size, u->source);
         }
     } else {
         fprintf(stderr, "extraction failed (error %d)\n", err);
