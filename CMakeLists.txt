@@ -27,3 +27,6 @@ target_include_directories(kakehashi PRIVATE include ${MUPDF_INCLUDE})
 target_link_libraries(kakehashi PRIVATE
     ${MUPDF_LIB} CURL::libcurl PkgConfig::CJSON)
 target_compile_options(kakehashi PRIVATE -Wall -Wextra)
+add_executable(test_api tests/test_api.c src/model/api.c)
+target_include_directories(test_api PRIVATE include)
+target_link_libraries(test_api PRIVATE CURL::libcurl PkgConfig::CJSON)

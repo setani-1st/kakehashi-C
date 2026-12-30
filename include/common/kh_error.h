@@ -7,7 +7,8 @@ typedef enum {
     KH_ERR_MEMORY,
     KH_ERR_PDF,
     KH_ERR_IO,
-    KH_ERR_RENDER
+    KH_ERR_RENDER,
+    KH_ERR_API
 } kh_error;
 
 #endif
