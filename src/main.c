@@ -5,6 +5,9 @@
 #include "model/structure.h"
 #include "model/store.h"
 #include "model/translate.h"
+#include "common/kh_error.h"
+#include "view/pdf_view.h"
+
 
 int main(int argc, char **argv)
 {
@@ -37,6 +40,10 @@ int main(int argc, char **argv)
     }
     if (err == KH_OK) {
         err = kh_store_save_units(&doc, "work/translated.jsonl");
+    }
+    if (err == KH_OK) {
+        err = kh_view_write_pdf(&doc, "work/output.html",
+                                "work/output.pdf");
     }
 
     if (err == KH_OK) {
