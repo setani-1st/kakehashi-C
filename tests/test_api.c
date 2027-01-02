@@ -6,7 +6,7 @@ int main(void)
 {
     char *reply;
     if (kh_api_chat("Translate into English. Reply with the translation only.",
-                    "よろしくお願いします。", &reply) != KH_OK) {
+                    "よろしくお願いします。", 0,&reply) != KH_OK) {
         return EXIT_FAILURE;
     }
     puts(reply);

@@ -33,7 +33,7 @@ static void add_message(cJSON *messages, const char *role, const char *text)
     cJSON_AddItemToArray(messages, m);
 }
 
-static char *build_body(const char *system, const char *user)
+static char *build_body(const char *system, const char *user, int json_mode)
 {
     cJSON *root = cJSON_CreateObject();
     cJSON_AddStringToObject(root, "model", API_MODEL);
@@ -43,6 +43,10 @@ static char *build_body(const char *system, const char *user)
     cJSON *thinking = cJSON_AddObjectToObject(root, "thinking");
     cJSON_AddStringToObject(thinking, "type", "disabled");
 
+    if (json_mode) {
+        cJSON *format = cJSON_AddObjectToObject(root, "response_format");
+        cJSON_AddStringToObject(format, "type", "json_object");
+    }
     char *body = cJSON_PrintUnformatted(root);
     cJSON_Delete(root);
     return body;
@@ -68,7 +72,7 @@ static kh_error parse_reply(const char *json, char **reply)
     return err;
 }
 
-kh_error kh_api_chat(const char *system, const char *user, char **reply)
+kh_error kh_api_chat(const char *system, const char *user, int json_mode, char **reply)
 {
     if (system == NULL || user == NULL || reply == NULL) {
         return KH_ERR_ARGUMENT;
@@ -84,7 +88,7 @@ kh_error kh_api_chat(const char *system, const char *user, char **reply)
     int n = snprintf(auth, sizeof auth, "Authorization: Bearer %s", key);
     if (n < 0 || (size_t)n >= sizeof auth) return KH_ERR_ARGUMENT;
 
-    char *body = build_body(system, user);
+    char *body = build_body(system, user, json_mode);
     CURL *curl = curl_easy_init();
     struct curl_slist *headers = NULL;
     headers = curl_slist_append(headers, "Content-Type: application/json");

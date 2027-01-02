@@ -6,5 +6,6 @@
 
 /* Fake translation for now: "[lang] original text". */
 kh_error kh_translate_fake(kh_document *doc);
+kh_error kh_translate_api(kh_document *doc);
 
 #endif

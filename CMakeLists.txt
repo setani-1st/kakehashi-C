@@ -22,6 +22,7 @@ add_executable(kakehashi
     src/view/pdf_view.c
     src/controller/pipeline.c
     src/view/cli_view.c
+    src/model/api.c
 )
 target_include_directories(kakehashi PRIVATE include ${MUPDF_INCLUDE})
 target_link_libraries(kakehashi PRIVATE
