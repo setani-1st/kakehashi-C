@@ -64,6 +64,7 @@ kh_error kh_document_add_unit(kh_document *doc, kh_unit_type type,
         .type = type,
         .status = KH_STATUS_PENDING,
         .page = page,
+        .last_page = page,
         .source = source
     };
     snprintf(unit->id, sizeof unit->id, "u%06zu", doc->count + 1);

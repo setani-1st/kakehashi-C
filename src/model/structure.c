@@ -97,9 +97,27 @@ static float page_right_edge(const kh_document *doc, int page)
     float right = 0;
     for (size_t i = 0; i < doc->count; i++) {
         const kh_unit *u = &doc->units[i];
-        if (u->page == page && u->x1 > right) right = u->x1;
+        if ((u->page == page || u->last_page == page) && u->x1 > right) {
+            right = u->x1;
+        }
     }
     return right;
+}
+
+/* How much space a wrapped line may leave: enough for the next word. */
+static float wrap_slack(const char *next, float size)
+{
+    float slack = 1.5f * size;
+    const unsigned char *s = (const unsigned char *)next;
+    if (is_cjk(decode_utf8(s))) return slack;
+
+    int chars = 0;
+    for (; *s != '\0' && *s != ' ' && *s != '\n' && chars < 16; s++) {
+        if ((*s & 0xC0) != 0x80) chars++;   /* count characters, not bytes */
+    }
+
+    float word = (0.5f * chars + 0.25f) * size;   /* rough width */
+    return word > slack ? word : slack;
 }
 
 static int continues(const kh_document *doc, const kh_unit *a,
@@ -109,6 +127,8 @@ static int continues(const kh_document *doc, const kh_unit *a,
     float size_diff = b->font_size - size;
     float indent = a->x0 - b->x0;
     float gap = b->y0 - a->y1;
+    int same_page = b->page == a->last_page;
+    int next_page = b->page == a->last_page + 1;
     int in_list = kh_marker_find(a->source) != KH_MARKER_NONE;
 
     /* Wrapped list lines are often indented further than the marker. */
@@ -116,13 +136,15 @@ static int continues(const kh_document *doc, const kh_unit *a,
     float max_indent = in_list ? 0.5f * size : 1.5f * size;
 
     return kh_marker_find(b->source) == KH_MARKER_NONE &&
-           a->page == b->page &&
+           (same_page || next_page) &&
            size_diff > -0.5f && size_diff < 0.5f &&
            indent > min_indent && indent < max_indent &&
-           gap < size &&
-           a->last_line_x1 >= page_right_edge(doc, a->page) - 1.5f * size &&
+           (next_page || gap < size) &&   /* no gap test across pages */
+           a->last_line_x1 >= page_right_edge(doc, a->last_page)
+                              - wrap_slack(b->source, size) &&
            !ends_sentence(a->source);
 }
+
 
 /* Appends b's text to a, on a new line, and frees b's text. */
 static kh_error append_unit(kh_unit *a, kh_unit *b)
@@ -140,6 +162,7 @@ static kh_error append_unit(kh_unit *a, kh_unit *b)
     if (b->x1 > a->x1) a->x1 = b->x1;
     a->y1 = b->y1;
     a->last_line_x1 = b->last_line_x1;
+    a->last_page = b->last_page;
 
     free(b->source);
     b->source = NULL;

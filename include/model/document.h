@@ -23,6 +23,7 @@ typedef struct {
     kh_unit_type type;
     kh_unit_status status;
     int page;
+    int last_page;          /* differs from page if merged across pages */
     float x0, y0, x1, y1;   /* block position on the page */
     float font_size;
     float last_line_x1;
