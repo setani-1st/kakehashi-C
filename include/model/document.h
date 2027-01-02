@@ -7,7 +7,9 @@
 typedef enum {
     KH_UNIT_UNKNOWN,
     KH_UNIT_HEADING,
-    KH_UNIT_PARAGRAPH
+    KH_UNIT_PARAGRAPH,
+    KH_UNIT_BULLET,
+    KH_UNIT_NUMBER
 } kh_unit_type;
 
 typedef enum {

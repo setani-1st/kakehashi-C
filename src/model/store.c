@@ -8,9 +8,10 @@ static char *unit_to_json(const kh_unit *u)
     cJSON *obj = cJSON_CreateObject();
     if (obj == NULL) return NULL;
 
-    const char *type = u->type == KH_UNIT_HEADING   ? "heading"
-                     : u->type == KH_UNIT_PARAGRAPH ? "paragraph"
-                                                    : "unknown";
+    static const char *names[] = {"unknown", "heading", "paragraph",
+                                  "bullet", "number"};
+    const char *type = names[u->type];
+    
     char *line = NULL;
 
     if (cJSON_AddStringToObject(obj, "id", u->id) &&

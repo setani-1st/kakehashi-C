@@ -29,7 +29,9 @@ static kh_error write_html(const kh_document *doc, const char *path)
         const kh_unit *u = &doc->units[i];
         const char *tag = u->type == KH_UNIT_HEADING ? "h1" : "p";
 
-        fprintf(f, "<%s>", tag);
+        const char *cls = u->type == KH_UNIT_BULLET ? " class=\"bullet\""
+                        : u->type == KH_UNIT_NUMBER ? " class=\"number\"" : "";
+        fprintf(f, "<%s%s>", tag, cls);
         write_escaped(f, u->translation ? u->translation : u->source);
         fprintf(f, "</%s>\n", tag);
     }

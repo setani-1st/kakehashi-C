@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "model/marker.h"
 
 /* Decodes the UTF-8 character that starts at s. */
 static uint32_t decode_utf8(const unsigned char *s)
@@ -106,12 +107,18 @@ static int continues(const kh_document *doc, const kh_unit *a,
 {
     float size = a->font_size;
     float size_diff = b->font_size - size;
-    float indent = a->x0 - b->x0;   /* positive if the first line is indented */
+    float indent = a->x0 - b->x0;
     float gap = b->y0 - a->y1;
+    int in_list = kh_marker_find(a->source) != KH_MARKER_NONE;
 
-    return a->page == b->page &&
+    /* Wrapped list lines are often indented further than the marker. */
+    float min_indent = in_list ? -4.0f * size : -0.5f * size;
+    float max_indent = in_list ? 0.5f * size : 1.5f * size;
+
+    return kh_marker_find(b->source) == KH_MARKER_NONE &&
+           a->page == b->page &&
            size_diff > -0.5f && size_diff < 0.5f &&
-           indent > -0.5f * size && indent < 1.5f * size &&
+           indent > min_indent && indent < max_indent &&
            gap < size &&
            a->last_line_x1 >= page_right_edge(doc, a->page) - 1.5f * size &&
            !ends_sentence(a->source);
@@ -145,6 +152,29 @@ kh_error kh_structure_merge_wrapped(kh_document *doc)
 
     size_t w = 0;   /* number of units kept */
     for (size_t r = 0; r < doc->count; r++) {
+            if (w > 0) {
+            kh_unit *a = &doc->units[w - 1];
+            kh_unit *b = &doc->units[r];
+
+            if (kh_marker_only(a->source) && a->page == b->page &&
+                b->y0 - a->y1 < b->font_size) {
+                if (kh_marker_find(b->source) == KH_MARKER_BULLET) {
+                    a->source[0] = '\0';   /* b has its own bullet */
+                }
+                a->font_size = b->font_size;
+
+                kh_error err = append_unit(a, b);
+                if (err != KH_OK) {
+                    while (r < doc->count) doc->units[w++] = doc->units[r++];
+                    doc->count = w;
+                    return err;
+                }
+                if (a->source[0] == '\n') {
+                    memmove(a->source, a->source + 1, strlen(a->source));
+                }
+                continue;
+            }
+        }
         if (w > 0 && continues(doc, &doc->units[w - 1], &doc->units[r])) {
             kh_error err = append_unit(&doc->units[w - 1], &doc->units[r]);
             if (err != KH_OK) {
@@ -198,7 +228,11 @@ kh_error kh_structure_classify(kh_document *doc)
         int larger = u->font_size >= body * 1.15f;
         int is_short = strlen(u->source) <= 200;   /* bytes */
 
-        u->type = larger && is_short ? KH_UNIT_HEADING : KH_UNIT_PARAGRAPH;
+        kh_marker marker = kh_marker_find(u->source);
+        if (larger && is_short)              u->type = KH_UNIT_HEADING;
+        else if (marker == KH_MARKER_BULLET) u->type = KH_UNIT_BULLET;
+        else if (marker == KH_MARKER_NUMBER) u->type = KH_UNIT_NUMBER;
+        else                                 u->type = KH_UNIT_PARAGRAPH;
     }
     return KH_OK;
 }
