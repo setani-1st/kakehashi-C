@@ -37,10 +37,19 @@ kh_error kh_pipeline_run(const char *pdf_path, const char *target_lang, int fake
     STAGE("join", kh_structure_join_lines(&doc));
     STAGE("classify", kh_structure_classify(&doc));
     STAGE("save units", kh_store_save_units(&doc, "work/units.jsonl"));
-    STAGE("translate",
-          fake ? kh_translate_fake(&doc) : kh_translate_api(&doc));
-    STAGE("save translation",
-          kh_store_save_units(&doc, "work/translated.jsonl"));
+        if (fake) {
+        STAGE("translate", kh_translate_fake(&doc));
+        STAGE("save translation",
+              kh_store_save_units(&doc, "work/translated.jsonl"));
+    } else {
+        size_t next = 0;
+        while (next < doc.count) {
+            STAGE("translate", kh_translate_chunk(&doc, &next));
+            STAGE("save translation",
+                  kh_store_save_units(&doc, "work/translated.jsonl"));
+            kh_view_progress(next, doc.count);
+        }
+    }
     STAGE("render", kh_view_write_pdf(&doc, "work/output.html",
                                       "work/output.pdf"));
 
